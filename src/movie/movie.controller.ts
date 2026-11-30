@@ -1,6 +1,14 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  Put,
+} from '@nestjs/common';
 import { MovieService } from './movie.service.js';
-import { CreateMovieDto } from './dto/create-movie.dto.js';
+import { MovieDto } from './dto/movie.dto.js';
 
 @Controller('movie')
 export class MovieController {
@@ -11,8 +19,23 @@ export class MovieController {
     return this.movieService.findAll();
   }
 
+  @Get(':id')
+  findById(@Param('id') id: string) {
+    return this.movieService.findById(id);
+  }
+
   @Post()
-  create(@Body() dto: CreateMovieDto) {
+  create(@Body() dto: MovieDto) {
     return this.movieService.create(dto);
+  }
+
+  @Put(':id')
+  update(@Param('id') id: string, @Body() dto: MovieDto) {
+    return this.movieService.update(id, dto);
+  }
+
+  @Delete(':id')
+  delete(@Param('id') id: string) {
+    return this.movieService.delete(id);
   }
 }

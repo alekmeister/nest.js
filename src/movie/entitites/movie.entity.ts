@@ -2,27 +2,68 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Generated,
+  PrimaryColumn,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 
+enum GENRE {
+  ACTION = 'action',
+  DRAMA = 'drama',
+  HORROR = 'horror',
+}
+
 @Entity({ name: 'movies' })
 export class MovieEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
+  // @PrimaryGeneratedColumn()
+  // id: number;
 
-  @Column()
+  @PrimaryColumn()
+  @Generated('uuid')
+  id: string;
+
+  @Column({
+    type: 'varchar', // отличие от text - можно указать длину.
+    length: 128,
+  })
   title: string;
 
-  @Column()
+  @Column({
+    type: 'text',
+    nullable: true,
+  })
+  description: string;
+
+  @Column({
+    // в бд лучше использовать snake_case  т.к. при прямых запросах в бд, миграциях, @Check и т.д.
+    // нужно будет экранировать camelCase
+    name: 'release_year',
+    type: 'int',
+  })
   releaseYear: number;
 
-  @Column({ default: false })
+  @Column({
+    type: 'decimal',
+    precision: 3, // сколько цифр в числе
+    scale: 1, // сколько после точки
+    default: 0.0,
+  })
+  rating: number;
+
+  @Column({ type: 'boolean', default: false, name: 'is_public' })
   isPublic: boolean;
 
-  @CreateDateColumn()
+  @Column({ type: 'enum', enum: GENRE, default: GENRE.ACTION })
+  genre: GENRE;
+
+  @CreateDateColumn({
+    name: 'created_at',
+  })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({
+    name: 'updated_at',
+  })
   updatedAt: Date;
 }
