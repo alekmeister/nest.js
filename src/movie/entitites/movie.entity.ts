@@ -3,10 +3,13 @@ import {
   CreateDateColumn,
   Entity,
   Generated,
+  OneToMany,
   PrimaryColumn,
   PrimaryGeneratedColumn,
+  type Relation,
   UpdateDateColumn,
 } from 'typeorm';
+import { ReviewEntity } from '../../review/entities/review.entity.js';
 
 enum GENRE {
   ACTION = 'action',
@@ -19,8 +22,7 @@ export class MovieEntity {
   // @PrimaryGeneratedColumn()
   // id: number;
 
-  @PrimaryColumn()
-  @Generated('uuid')
+  @PrimaryGeneratedColumn('uuid')
   id: string;
 
   @Column({
@@ -50,6 +52,9 @@ export class MovieEntity {
     default: 0.0,
   })
   rating: number;
+
+  @OneToMany(() => ReviewEntity, (review) => review.movie)
+  reviews: Relation<ReviewEntity[]>;
 
   @Column({ type: 'boolean', default: false, name: 'is_public' })
   isPublic: boolean;
