@@ -4,9 +4,10 @@ import { ReviewController } from './review.controller.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ReviewEntity } from './entities/review.entity.js';
 import { MovieModule } from '../movie/movie.module.js';
+import { ActorEntity } from '../actor/entities/actor.entitiy.js';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([ReviewEntity]), MovieModule],
+  imports: [TypeOrmModule.forFeature([ReviewEntity, ActorEntity]), MovieModule],
   controllers: [ReviewController],
   providers: [ReviewService],
 })

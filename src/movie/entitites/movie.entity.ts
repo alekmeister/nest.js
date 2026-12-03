@@ -2,14 +2,18 @@ import {
   Column,
   CreateDateColumn,
   Entity,
-  Generated,
+  JoinColumn,
+  JoinTable,
+  ManyToMany,
   OneToMany,
-  PrimaryColumn,
+  OneToOne,
   PrimaryGeneratedColumn,
   type Relation,
   UpdateDateColumn,
 } from 'typeorm';
 import { ReviewEntity } from '../../review/entities/review.entity.js';
+import { ActorEntity } from '../../actor/entities/actor.entitiy.js';
+import { PosterEntity } from './poster.entity.js';
 
 enum GENRE {
   ACTION = 'action',
@@ -53,8 +57,31 @@ export class MovieEntity {
   })
   rating: number;
 
+  @Column({
+    type: 'uuid',
+    name: 'poster_id',
+    nullable: true,
+  })
+  posterId: string;
+
+  @OneToOne(() => PosterEntity, (poster) => poster.movie, {
+    onDelete: 'CASCADE',
+    nullable: true,
+  })
+  @JoinColumn({ name: 'poster_id' })
+  poster: Relation<PosterEntity> | null;
+
   @OneToMany(() => ReviewEntity, (review) => review.movie)
   reviews: Relation<ReviewEntity[]>;
+
+  @ManyToMany(() => ActorEntity, (actor) => actor.movies)
+  // эта сторона владеет связью и именно она создаёт и заполняет movie_actors
+  @JoinTable({
+    name: 'movie_actors',
+    joinColumn: { name: 'movie_id', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'actor_id', referencedColumnName: 'id' },
+  })
+  actors: ActorEntity[];
 
   @Column({ type: 'boolean', default: false, name: 'is_public' })
   isPublic: boolean;
